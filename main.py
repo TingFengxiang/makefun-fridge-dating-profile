@@ -1,23 +1,31 @@
-"""One-line entry: the fridge writes a dating profile.
+"""Write the fridge's one-line dating profile to the entry file and stdout."""
 
-Writes the judged line to /output/entry.txt.
-"""
-import os
+import sys
+from pathlib import Path
+from typing import BinaryIO
 
-PROFILE = (
-    "Single, emotionally available, owns three mustards and one mystery "
-    "tub from October; seeks someone who finishes leftovers instead of "
-    "archiving them."
-)
+ENTRY_PATH = Path("/output/entry.txt")
+INTRODUCTION = "Single, emotionally available"
+INVENTORY = "owns three mustards and one mystery tub from October"
+WISH_LIST = "seeks someone who finishes leftovers instead of archiving them"
 
 
-def emit_entry() -> None:
-    """Write PROFILE to the judged sink and echo it."""
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as sink:
-        sink.write(PROFILE + "\n")
-    print(PROFILE)
+def build_payload() -> bytes:
+    """Encode the complete profile as one newline-terminated UTF-8 line."""
+    line = f"{INTRODUCTION}, {INVENTORY}; {WISH_LIST}.\n"
+    return line.encode("utf-8")
+
+
+def publish(payload: bytes, destination: Path, stream: BinaryIO) -> None:
+    """Create the output directory and send the same line to both destinations."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_bytes(payload)
+    stream.write(payload)
+
+
+def main() -> None:
+    publish(build_payload(), ENTRY_PATH, sys.stdout.buffer)
 
 
 if __name__ == "__main__":
-    emit_entry()
+    main()
